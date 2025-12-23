@@ -32,8 +32,8 @@ class ClaudeClient:
             model=model or config.claude_model,
             max_tokens=max_tokens or config.max_tokens,
             system=system_prompt,
-            tools=tools if tools else None,
-            messages=messages,
+            tools=tools if tools else None,  # type: ignore[arg-type]
+            messages=messages,  # type: ignore[arg-type]
         )
 
     def chat_with_tools(

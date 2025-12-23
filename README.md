@@ -6,6 +6,8 @@
 
 A template for building single-purpose Telegram bots powered by Claude AI. Each bot has one "ability" that defines its tools and behavior - the framework handles all infrastructure.
 
+> ⚠️ **macOS Required**: This template uses macOS Keychain for secure credential storage. Linux/Windows users need to modify `scripts/credentials.sh` to use environment variables or `.env` files instead.
+
 > **Use this template**: Click the green "Use this template" button above to create your own bot repository.
 
 ## Quick Start

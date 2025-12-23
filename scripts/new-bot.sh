@@ -106,11 +106,15 @@ mkdir -p "$TARGET_DIR"
 # Copy template files (excluding .git, .claude-work, etc.)
 cp -r "$TEMPLATE_DIR/src" "$TARGET_DIR/"
 cp -r "$TEMPLATE_DIR/scripts" "$TARGET_DIR/"
+cp -r "$TEMPLATE_DIR/tests" "$TARGET_DIR/"
 cp "$TEMPLATE_DIR/pyproject.toml" "$TARGET_DIR/"
 cp "$TEMPLATE_DIR/Dockerfile" "$TARGET_DIR/"
 cp "$TEMPLATE_DIR/fly.toml" "$TARGET_DIR/"
 cp "$TEMPLATE_DIR/README.md" "$TARGET_DIR/"
+cp "$TEMPLATE_DIR/Makefile" "$TARGET_DIR/"
 [ -f "$TEMPLATE_DIR/.gitignore" ] && cp "$TEMPLATE_DIR/.gitignore" "$TARGET_DIR/"
+[ -f "$TEMPLATE_DIR/CONTRIBUTING.md" ] && cp "$TEMPLATE_DIR/CONTRIBUTING.md" "$TARGET_DIR/"
+[ -f "$TEMPLATE_DIR/.env.example" ] && cp "$TEMPLATE_DIR/.env.example" "$TARGET_DIR/"
 
 print_success "Created $TARGET_DIR"
 

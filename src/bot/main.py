@@ -75,6 +75,8 @@ def _load_ability() -> None:
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /start command."""
+    if not update.effective_user or not update.message:
+        return
     telegram_id = str(update.effective_user.id)
     user = db.get_user(telegram_id)
 
@@ -97,6 +99,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /help command."""
+    if not update.message:
+        return
     if _ability_help_text:
         await update.message.reply_text(_ability_help_text, parse_mode="Markdown")
     else:
@@ -109,6 +113,8 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 async def new_session(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /new command - clear conversation."""
+    if not update.effective_user or not update.message:
+        return
     telegram_id = str(update.effective_user.id)
     db.clear_conversation(telegram_id)
     await update.message.reply_text("Fresh start! How can I help?")
@@ -116,6 +122,8 @@ async def new_session(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /status command."""
+    if not update.effective_user or not update.message:
+        return
     telegram_id = str(update.effective_user.id)
     user = db.get_user(telegram_id)
     message_count = db.get_message_count(telegram_id)
@@ -136,6 +144,8 @@ async def status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle regular messages with Claude + abilities."""
+    if not update.effective_user or not update.message:
+        return
     telegram_id = str(update.effective_user.id)
     text = update.message.text or ""
     user = db.get_user(telegram_id)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 import logging
 import pickle
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from bot.config import config
@@ -58,7 +58,7 @@ class Database:
         data = {
             "telegram_id": telegram_id,
             "telegram_username": telegram_username,
-            "updated_at": datetime.utcnow().isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
             **extra_fields,
         }
 
@@ -90,7 +90,7 @@ class Database:
         value = user[field]
         if config.has_encryption and value:
             return decrypt(value)
-        return value
+        return str(value) if value else None
 
     # ─────────────────────────────────────────────────────────────
     # Session Management (for external API sessions)
@@ -101,7 +101,7 @@ class Database:
         encoded = base64.b64encode(pickle.dumps(session_data)).decode("utf-8")
         if self._supabase:
             self._supabase.table(config.supabase_users_table).update(
-                {"session_data": encoded, "updated_at": datetime.utcnow().isoformat()}
+                {"session_data": encoded, "updated_at": datetime.now(UTC).isoformat()}
             ).eq("telegram_id", telegram_id).execute()
         elif telegram_id in _memory_store:
             _memory_store[telegram_id]["session_data"] = encoded
@@ -140,7 +140,7 @@ class Database:
 
         if self._supabase:
             self._supabase.table(config.supabase_users_table).update(
-                {"conversation": conversation, "updated_at": datetime.utcnow().isoformat()}
+                {"conversation": conversation, "updated_at": datetime.now(UTC).isoformat()}
             ).eq("telegram_id", telegram_id).execute()
         else:
             _conversations[telegram_id] = conversation
@@ -149,7 +149,7 @@ class Database:
         """Clear conversation history."""
         if self._supabase:
             self._supabase.table(config.supabase_users_table).update(
-                {"conversation": [], "updated_at": datetime.utcnow().isoformat()}
+                {"conversation": [], "updated_at": datetime.now(UTC).isoformat()}
             ).eq("telegram_id", telegram_id).execute()
         else:
             _conversations[telegram_id] = []
@@ -182,7 +182,7 @@ class Database:
                 "telegram_id": telegram_id,
                 "user_message": user_message,
                 "bot_response": bot_response,
-                "created_at": datetime.utcnow().isoformat(),
+                "created_at": datetime.now(UTC).isoformat(),
                 **extra,
             }).execute()
         except Exception as e:
