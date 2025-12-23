@@ -1,0 +1,29 @@
+# Fly.io configuration for Telegram bot
+#
+# Getting started:
+# 1. Create your app: fly apps create your-bot-name
+# 2. Update 'app' below to match your app name
+# 3. Set secrets: ./scripts/credentials.sh fly-setup
+# 4. Deploy: fly deploy
+
+app = 'your-bot-name'
+primary_region = 'iad'
+
+[build]
+
+[env]
+  PYTHONUNBUFFERED = "1"
+  BOT_NAME = "Assistant"
+  BOT_DESCRIPTION = "I can help you with tasks."
+  CLAUDE_MODEL = "claude-haiku-4-5"
+  MAX_TOKENS = "300"
+  MAX_CONVERSATION_TURNS = "8"
+
+# No HTTP service - this is a polling bot
+[processes]
+  app = "python -m bot.main"
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
