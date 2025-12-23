@@ -140,7 +140,7 @@ class Database:
 
         if self._supabase:
             self._supabase.table(config.supabase_users_table).update(
-                {"conversation": conversation}
+                {"conversation": conversation, "updated_at": datetime.utcnow().isoformat()}
             ).eq("telegram_id", telegram_id).execute()
         else:
             _conversations[telegram_id] = conversation
@@ -149,7 +149,7 @@ class Database:
         """Clear conversation history."""
         if self._supabase:
             self._supabase.table(config.supabase_users_table).update(
-                {"conversation": []}
+                {"conversation": [], "updated_at": datetime.utcnow().isoformat()}
             ).eq("telegram_id", telegram_id).execute()
         else:
             _conversations[telegram_id] = []

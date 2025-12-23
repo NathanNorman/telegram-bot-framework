@@ -410,21 +410,358 @@ The bot runs as a long-polling process (no HTTP server needed). Deploy anywhere 
 
 ---
 
+## Common Recipes
+
+These patterns show how to build common ability types.
+
+### Recipe 1: External API Integration
+
+Call external APIs (weather, news, etc.) from your tools:
+
+```python
+"""Weather ability - fetch weather data from API."""
+
+import requests
+
+TOOLS = [
+    {
+        "name": "get_weather",
+        "description": "Get current weather for a city",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "city": {"type": "string", "description": "City name"},
+            },
+            "required": ["city"],
+        },
+    },
+]
+
+SYSTEM_PROMPT_ADDITION = """
+You can check the weather for any city.
+Always include temperature and conditions in your response.
+"""
+
+# Store API key in context via session, or use environment variable
+def execute_tool(name: str, args: dict, context: dict) -> str:
+    if name == "get_weather":
+        city = args.get("city", "")
+
+        # Option 1: API key from environment
+        import os
+        api_key = os.environ.get("WEATHER_API_KEY", "")
+
+        # Option 2: API key from user's stored credentials
+        # api_key = context.get("session_data", {}).get("weather_api_key")
+
+        try:
+            response = requests.get(
+                f"https://api.weatherapi.com/v1/current.json",
+                params={"key": api_key, "q": city},
+                timeout=10,
+            )
+            response.raise_for_status()
+            data = response.json()
+
+            temp = data["current"]["temp_f"]
+            condition = data["current"]["condition"]["text"]
+            return f"Weather in {city}: {temp}°F, {condition}"
+
+        except requests.RequestException as e:
+            return f"Could not fetch weather: {e}"
+
+    return f"Unknown tool: {name}"
+```
+
+### Recipe 2: Database-Backed Tools
+
+Store and retrieve user-specific data:
+
+```python
+"""Notes ability - save and retrieve user notes."""
+
+from bot.db import db
+
+TOOLS = [
+    {
+        "name": "save_note",
+        "description": "Save a note for the user",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string"},
+                "content": {"type": "string"},
+            },
+            "required": ["title", "content"],
+        },
+    },
+    {
+        "name": "list_notes",
+        "description": "List all saved notes",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+]
+
+
+def execute_tool(name: str, args: dict, context: dict) -> str:
+    telegram_id = context["telegram_id"]
+
+    # Get or initialize session data
+    session = db.get_session(telegram_id) or {"notes": []}
+
+    if name == "save_note":
+        note = {"title": args["title"], "content": args["content"]}
+        session.setdefault("notes", []).append(note)
+        db.update_session(telegram_id, session)
+        return f"Saved note: {args['title']}"
+
+    if name == "list_notes":
+        notes = session.get("notes", [])
+        if not notes:
+            return "No notes saved yet."
+        return "\n".join(f"- {n['title']}: {n['content']}" for n in notes)
+
+    return f"Unknown tool: {name}"
+```
+
+### Recipe 3: User Authentication / Stored Credentials
+
+Store encrypted user credentials for external services:
+
+```python
+"""Service connector - authenticate with external service."""
+
+from bot.db import db
+from bot.security import encrypt, decrypt
+from bot.config import config
+
+TOOLS = [
+    {
+        "name": "connect_service",
+        "description": "Connect to external service with API key",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "api_key": {"type": "string", "description": "User's API key"},
+            },
+            "required": ["api_key"],
+        },
+    },
+    {
+        "name": "use_service",
+        "description": "Use the connected service",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+            },
+            "required": ["query"],
+        },
+    },
+]
+
+
+def execute_tool(name: str, args: dict, context: dict) -> str:
+    telegram_id = context["telegram_id"]
+
+    if name == "connect_service":
+        api_key = args["api_key"]
+
+        # Encrypt and store the API key
+        if config.has_encryption:
+            encrypted = encrypt(api_key)
+            db.save_user(telegram_id=telegram_id, service_api_key=encrypted)
+        else:
+            # Store in session (not persistent without Supabase)
+            session = db.get_session(telegram_id) or {}
+            session["service_api_key"] = api_key
+            db.update_session(telegram_id, session)
+
+        return "Connected! Your API key has been securely stored."
+
+    if name == "use_service":
+        # Retrieve the stored API key
+        api_key = db.get_decrypted_field(telegram_id, "service_api_key")
+
+        if not api_key:
+            # Try session fallback
+            session = db.get_session(telegram_id) or {}
+            api_key = session.get("service_api_key")
+
+        if not api_key:
+            return "Please connect first using your API key."
+
+        # Use the API key...
+        return f"Queried service for: {args['query']}"
+
+    return f"Unknown tool: {name}"
+```
+
+### Recipe 4: Rate Limiting
+
+Prevent abuse with simple rate limiting:
+
+```python
+"""Rate-limited ability."""
+
+import time
+from bot.db import db
+
+# Rate limit: 10 requests per minute
+RATE_LIMIT = 10
+RATE_WINDOW = 60  # seconds
+
+TOOLS = [
+    {
+        "name": "expensive_operation",
+        "description": "An operation that should be rate limited",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+]
+
+
+def check_rate_limit(telegram_id: str) -> tuple[bool, str]:
+    """Check if user is within rate limit. Returns (allowed, message)."""
+    session = db.get_session(telegram_id) or {}
+
+    now = time.time()
+    requests = session.get("rate_requests", [])
+
+    # Remove old requests outside the window
+    requests = [t for t in requests if now - t < RATE_WINDOW]
+
+    if len(requests) >= RATE_LIMIT:
+        wait_time = int(RATE_WINDOW - (now - requests[0]))
+        return False, f"Rate limited. Try again in {wait_time} seconds."
+
+    # Add this request
+    requests.append(now)
+    session["rate_requests"] = requests
+    db.update_session(telegram_id, session)
+
+    return True, ""
+
+
+def execute_tool(name: str, args: dict, context: dict) -> str:
+    telegram_id = context["telegram_id"]
+
+    if name == "expensive_operation":
+        allowed, message = check_rate_limit(telegram_id)
+        if not allowed:
+            return message
+
+        # Do the expensive operation...
+        return "Operation completed!"
+
+    return f"Unknown tool: {name}"
+```
+
+### Recipe 5: Multi-Step Workflows
+
+Handle complex operations that span multiple tool calls:
+
+```python
+"""Order ability - multi-step order workflow."""
+
+from bot.db import db
+
+TOOLS = [
+    {
+        "name": "start_order",
+        "description": "Start a new order",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "add_item",
+        "description": "Add item to current order",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "item": {"type": "string"},
+                "quantity": {"type": "integer"},
+            },
+            "required": ["item"],
+        },
+    },
+    {
+        "name": "complete_order",
+        "description": "Complete and submit the order",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+]
+
+SYSTEM_PROMPT_ADDITION = """
+Guide users through ordering:
+1. Start an order
+2. Add items (can add multiple)
+3. Complete the order
+
+Always confirm items before completing.
+"""
+
+
+def execute_tool(name: str, args: dict, context: dict) -> str:
+    telegram_id = context["telegram_id"]
+    session = db.get_session(telegram_id) or {}
+
+    if name == "start_order":
+        session["current_order"] = {"items": [], "status": "in_progress"}
+        db.update_session(telegram_id, session)
+        return "Order started! What would you like to add?"
+
+    if name == "add_item":
+        order = session.get("current_order")
+        if not order or order.get("status") != "in_progress":
+            return "No active order. Start one first."
+
+        item = {"name": args["item"], "quantity": args.get("quantity", 1)}
+        order["items"].append(item)
+        db.update_session(telegram_id, session)
+
+        return f"Added {item['quantity']}x {item['name']}. Add more or complete order."
+
+    if name == "complete_order":
+        order = session.get("current_order")
+        if not order or not order.get("items"):
+            return "No items in order."
+
+        # Process the order...
+        items_summary = ", ".join(
+            f"{i['quantity']}x {i['name']}" for i in order["items"]
+        )
+
+        # Clear the order
+        session["current_order"] = None
+        db.update_session(telegram_id, session)
+
+        return f"Order completed! Items: {items_summary}"
+
+    return f"Unknown tool: {name}"
+```
+
+---
+
 ## Development
 
 ```bash
 # Install dependencies
-uv sync
+make install
+
+# Install with dev dependencies (for testing)
+make install-dev
 
 # Run locally
-./scripts/credentials.sh start
+make dev
+
+# Run tests
+make test
 
 # Type checking
-uv run mypy src/
+make typecheck
 
 # Linting
-uv run ruff check src/
-uv run ruff format src/
+make lint
+make fmt
 
 # Run with manual env vars (alternative)
 TELEGRAM_BOT_TOKEN=xxx ANTHROPIC_API_KEY=xxx uv run python -m bot.main

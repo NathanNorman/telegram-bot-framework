@@ -1,11 +1,15 @@
 # Telegram Bot Framework - Common Commands
 # Run `make` or `make help` to see available commands
 
-.PHONY: help dev start check validate lint typecheck test deploy setup new-bot docker-build
+.PHONY: help dev start check validate lint typecheck test deploy setup new-bot docker-build install install-dev
 
 # Default target
 help:
 	@echo "Telegram Bot Framework"
+	@echo ""
+	@echo "Setup:"
+	@echo "  make install      - Install runtime dependencies"
+	@echo "  make install-dev  - Install runtime + dev dependencies (for testing)"
 	@echo ""
 	@echo "Development:"
 	@echo "  make dev          - Run bot locally (alias for start)"
@@ -26,6 +30,16 @@ help:
 	@echo ""
 	@echo "Scaffolding:"
 	@echo "  make new-bot      - Create a new bot from this template"
+
+# ─────────────────────────────────────────────────────────────
+# Setup
+# ─────────────────────────────────────────────────────────────
+
+install:
+	uv sync
+
+install-dev:
+	uv sync --extra dev
 
 # ─────────────────────────────────────────────────────────────
 # Development
