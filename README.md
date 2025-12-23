@@ -1,5 +1,6 @@
 # Telegram Bot Template
 
+<!-- TODO: Update badge URLs after pushing to your GitHub repository -->
 [![CI](https://github.com/yourusername/telegram-bot-template/actions/workflows/ci.yml/badge.svg)](https://github.com/yourusername/telegram-bot-template/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -215,8 +216,9 @@ def execute_tool(name: str, args: dict, context: dict) -> str:
         query = args.get("query", "")
         limit = args.get("limit", 5)
 
-        # Do the search...
-        results = do_search(query, limit)
+        # Example: search implementation (replace with your actual search logic)
+        # This could call an external API, query a database, etc.
+        results = [f"Result {i+1} for '{query}'" for i in range(min(limit, 3))]
 
         if not results:
             return f"No results for '{query}'"

@@ -5,7 +5,7 @@ Thanks for your interest in contributing to the Telegram Bot Framework!
 ## Quick Start
 
 ```bash
-# Clone the repo
+# Clone the repo (update URL to your fork)
 git clone https://github.com/yourusername/telegram-bot-template
 cd telegram-bot-template
 
@@ -34,7 +34,7 @@ make typecheck
 - **Python 3.12+** required
 - **Type hints** on all public functions
 - **Ruff** for linting and formatting
-- **mypy** in strict mode for type checking
+- **mypy** for type checking (relaxed mode for Telegram SDK compatibility)
 
 Run before committing:
 ```bash
