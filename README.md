@@ -1,7 +1,7 @@
 # Telegram Bot Template
 
 <!-- TODO: Update badge URLs after pushing to your GitHub repository -->
-[![CI](https://github.com/yourusername/telegram-bot-template/actions/workflows/ci.yml/badge.svg)](https://github.com/yourusername/telegram-bot-template/actions/workflows/ci.yml)
+[![CI](https://github.com/NathanNorman/telegram-bot-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/NathanNorman/telegram-bot-framework/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -36,7 +36,7 @@ If you prefer to set things up manually, follow these steps:
 ### 1. Clone the Template
 
 ```bash
-git clone https://github.com/yourusername/telegram-bot-template my-bot
+git clone https://github.com/NathanNorman/telegram-bot-framework my-bot
 cd my-bot
 rm -rf .git && git init
 ```
@@ -834,7 +834,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and guidelines.
 ### Option 2: Manual Clone
 
 ```bash
-git clone https://github.com/yourusername/telegram-bot-template my-bot
+git clone https://github.com/NathanNorman/telegram-bot-framework my-bot
 cd my-bot
 rm -rf .git
 git init
