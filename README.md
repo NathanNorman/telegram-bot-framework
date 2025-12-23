@@ -1,6 +1,12 @@
 # Telegram Bot Template
 
+[![CI](https://github.com/yourusername/telegram-bot-template/actions/workflows/ci.yml/badge.svg)](https://github.com/yourusername/telegram-bot-template/actions/workflows/ci.yml)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 A template for building single-purpose Telegram bots powered by Claude AI. Each bot has one "ability" that defines its tools and behavior - the framework handles all infrastructure.
+
+> **Use this template**: Click the green "Use this template" button above to create your own bot repository.
 
 ## Quick Start
 
@@ -803,6 +809,32 @@ Check that your `execute_tool()` function:
 
 # Test retrieving a specific credential
 security find-generic-password -a "$(whoami)" -s "telegram-mybot-bot" -w
+```
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and guidelines.
+
+---
+
+## Using as a Template
+
+### Option 1: GitHub Template (Recommended)
+
+1. Click "Use this template" on GitHub
+2. Name your new repository
+3. Clone and run `./scripts/new-bot.sh`
+
+### Option 2: Manual Clone
+
+```bash
+git clone https://github.com/yourusername/telegram-bot-template my-bot
+cd my-bot
+rm -rf .git
+git init
+./scripts/new-bot.sh
 ```
 
 ---
