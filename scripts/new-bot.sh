@@ -74,6 +74,12 @@ BOT_DESCRIPTION="${BOT_DESCRIPTION:-I can help you with tasks.}"
 read -p "Ability name (e.g., 'weather', will create src/bot/weather/): " ABILITY_NAME
 ABILITY_NAME="${ABILITY_NAME:-myability}"
 
+# Validate ability name (must be valid Python module name)
+if [[ ! "$ABILITY_NAME" =~ ^[a-z][a-z0-9_]*$ ]]; then
+    print_error "Ability name must be a valid Python identifier (lowercase letters, numbers, underscores, cannot start with number)"
+    exit 1
+fi
+
 echo ""
 print_step "Configuration Summary"
 echo "  Bot ID:       $BOT_ID"
@@ -144,7 +150,7 @@ print_success "Updated scripts/credentials.sh"
 
 # Update pyproject.toml
 sed -i '' "s|name = \"telegram-bot-template\"|name = \"$BOT_ID\"|" "$TARGET_DIR/pyproject.toml"
-sed -i '' "s|description = \"Telegram bot template with Claude AI\"|description = \"$BOT_DESCRIPTION\"|" "$TARGET_DIR/pyproject.toml"
+sed -i '' "s|description = \"Template for building Telegram bots with Claude AI\"|description = \"$BOT_DESCRIPTION\"|" "$TARGET_DIR/pyproject.toml"
 print_success "Updated pyproject.toml"
 
 # ─────────────────────────────────────────────────────────────
@@ -163,9 +169,10 @@ print_success "Git repository initialized"
 # Generate encryption key
 # ─────────────────────────────────────────────────────────────
 
-print_step "Generating encryption key..."
+print_step "Installing dependencies and generating encryption key..."
 
 cd "$TARGET_DIR"
+uv sync -q 2>/dev/null || print_warning "Could not install dependencies (uv not available?)"
 ENCRYPTION_KEY=$(uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())" 2>/dev/null || echo "")
 
 if [ -n "$ENCRYPTION_KEY" ]; then
