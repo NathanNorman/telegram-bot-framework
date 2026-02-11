@@ -1,11 +1,10 @@
-# Telegram Bot Template
+# Telegram Bot Framework
 
-<!-- TODO: Update badge URLs after pushing to your GitHub repository -->
 [![CI](https://github.com/NathanNorman/telegram-bot-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/NathanNorman/telegram-bot-framework/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A template for building single-purpose Telegram bots powered by Claude AI. Each bot has one "ability" that defines its tools and behavior - the framework handles all infrastructure.
+A framework for building single-purpose Telegram bots powered by Claude AI. Each bot has one "ability" that defines its tools and behavior — the framework handles all infrastructure.
 
 > ⚠️ **macOS Required**: This template uses macOS Keychain for secure credential storage. Linux/Windows users need to modify `scripts/credentials.sh` to use environment variables or `.env` files instead.
 

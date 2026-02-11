@@ -7,7 +7,7 @@ Thanks for your interest in contributing to the Telegram Bot Framework!
 ```bash
 # Clone the repo (update URL to your fork)
 git clone https://github.com/NathanNorman/telegram-bot-framework
-cd telegram-bot-template
+cd telegram-bot-framework
 
 # Install dev dependencies
 make install-dev
